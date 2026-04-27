@@ -10,173 +10,474 @@
     html { scroll-behavior: smooth; }
     body {
       font-family: Georgia, 'Times New Roman', serif;
-      background: #f5f0e8;
+      background: #0d1f0f;
       color: #1a1a1a;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* ── Hero header ── */
-    header {
-      background: linear-gradient(160deg, #0d3b1e 0%, #1a5c30 60%, #0d3b1e 100%);
-      color: #f5f0e8;
-      text-align: center;
-      padding: 60px 20px 50px;
+    /* ══════════════════════════════════════════
+       HERO — full-screen parallax header
+    ══════════════════════════════════════════ */
+    .hero {
       position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 20px;
       overflow: hidden;
     }
-    header::before {
+
+    /* Tiled SVG fairway background (pure CSS, no external images) */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        /* dark vignette overlay */
+        radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.72) 100%),
+        /* fairway stripe pattern */
+        repeating-linear-gradient(
+          175deg,
+          #1a5c30 0px, #1a5c30 60px,
+          #15522a 60px, #15522a 120px
+        );
+      animation: fairwayShift 18s ease-in-out infinite alternate;
+    }
+    @keyframes fairwayShift {
+      from { background-position: 0 0; }
+      to   { background-position: 0 80px; }
+    }
+
+    /* SVG flag decoration */
+    .hero-bg::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: repeating-linear-gradient(
-        45deg,
-        transparent,
-        transparent 40px,
-        rgba(255,255,255,0.015) 40px,
-        rgba(255,255,255,0.015) 80px
-      );
+      background-image:
+        radial-gradient(circle at 15% 85%, rgba(245,200,66,0.07) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245,200,66,0.07) 0%, transparent 40%);
       pointer-events: none;
     }
-    .hero-icon {
-      font-size: 72px;
-      line-height: 1;
-      margin-bottom: 16px;
-      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+
+    /* Animated floating golf balls */
+    .ball {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff 0%, #ddd 60%, #bbb 100%);
+      opacity: 0.08;
+      animation: floatBall linear infinite;
     }
+    @keyframes floatBall {
+      from { transform: translateY(110vh) rotate(0deg); }
+      to   { transform: translateY(-20vh) rotate(360deg); }
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .hero-icon {
+      font-size: 80px;
+      line-height: 1;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 6px 18px rgba(0,0,0,0.5));
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
+    }
+
     .club-name {
-      font-size: clamp(2rem, 6vw, 3.8rem);
-      font-weight: 700;
-      letter-spacing: 0.05em;
+      font-size: clamp(3rem, 9vw, 6rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
       color: #f5c842;
-      text-shadow: 2px 3px 8px rgba(0,0,0,0.5);
-      line-height: 1.1;
+      text-shadow: 0 0 40px rgba(245,200,66,0.5), 3px 4px 12px rgba(0,0,0,0.7);
+      line-height: 1;
     }
     .club-subtitle {
-      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+      font-size: clamp(1rem, 2.8vw, 1.5rem);
       color: #c8e6c9;
-      margin-top: 10px;
-      letter-spacing: 0.12em;
+      margin-top: 12px;
+      letter-spacing: 0.18em;
       font-style: italic;
     }
     .under80-badge {
       display: inline-block;
-      margin-top: 28px;
-      background: #f5c842;
+      margin-top: 32px;
+      background: linear-gradient(135deg, #f5c842 0%, #e0a800 100%);
       color: #0d3b1e;
       font-family: Georgia, serif;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.15em;
-      padding: 10px 28px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      padding: 12px 36px;
       border-radius: 50px;
       text-transform: uppercase;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.45), 0 0 0 3px rgba(245,200,66,0.3);
     }
 
-    /* ── Criteria banner ── */
-    .criteria-banner {
-      background: #1a5c30;
-      color: #e8f5e9;
-      text-align: center;
-      padding: 18px 20px;
-      font-size: clamp(0.85rem, 2vw, 1.05rem);
-      letter-spacing: 0.08em;
+    .scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(200,230,201,0.6);
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      animation: bounce 2s infinite;
+      z-index: 2;
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* ══════════════════════════════════════════
+       QUOTE ROTATOR
+    ══════════════════════════════════════════ */
+    .quote-band {
+      background: #0d3b1e;
       border-top: 3px solid #f5c842;
       border-bottom: 3px solid #f5c842;
+      padding: 36px 24px;
+      text-align: center;
+      overflow: hidden;
     }
-    .criteria-banner span {
+    .quote-track {
+      position: relative;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quote-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      padding: 0 20px;
+    }
+    .quote-slide.active { opacity: 1; }
+    .quote-text {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: #f0e8d0;
+      font-style: italic;
+      line-height: 1.6;
+      max-width: 700px;
+    }
+    .quote-text::before { content: '\201C'; color: #f5c842; font-size: 1.6em; line-height: 0; vertical-align: -0.4em; margin-right: 4px; }
+    .quote-text::after  { content: '\201D'; color: #f5c842; font-size: 1.6em; line-height: 0; vertical-align: -0.4em; margin-left: 4px; }
+    .quote-author {
+      margin-top: 10px;
       color: #f5c842;
-      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.15em;
+      font-style: normal;
     }
 
-    /* ── Main content ── */
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 50px 20px 60px;
+    /* ══════════════════════════════════════════
+       CRITERIA BANNER
+    ══════════════════════════════════════════ */
+    .criteria-banner {
+      background: linear-gradient(90deg, #0d3b1e 0%, #1a5c30 50%, #0d3b1e 100%);
+      color: #e8f5e9;
+      text-align: center;
+      padding: 20px 20px;
+      font-size: clamp(0.9rem, 2vw, 1.1rem);
+      letter-spacing: 0.1em;
+    }
+    .criteria-banner span { color: #f5c842; font-weight: 700; }
+
+    /* ══════════════════════════════════════════
+       COURSE PHOTO STRIP  (CSS gradient fakes)
+    ══════════════════════════════════════════ */
+    .courses-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 260px;
+      overflow: hidden;
+    }
+    .course-panel {
+      position: relative;
+      overflow: hidden;
+    }
+    /* Each panel simulates a course with layered CSS gradients */
+    .course-panel:nth-child(1) {
+      background:
+        linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.7) 100%),
+        linear-gradient(135deg,
+          #2d6a4f 0%, #52b788 20%, #74c69d 35%,
+          #1b4332 50%, #2d6a4f 65%, #081c15 100%);
+    }
+    .course-panel:nth-child(2) {
+      background:
+        linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.7) 100%),
+        linear-gradient(135deg,
+          #1b4332 0%, #40916c 25%, #52b788 45%,
+          #95d5b2 55%, #2d6a4f 70%, #0d3b1e 100%);
+    }
+    .course-panel:nth-child(3) {
+      background:
+        linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.7) 100%),
+        linear-gradient(135deg,
+          #081c15 0%, #1b4332 30%, #40916c 50%,
+          #74c69d 65%, #52b788 80%, #2d6a4f 100%);
+    }
+    /* Sky top strip */
+    .course-panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 45%;
+      background: linear-gradient(180deg, #87ceeb 0%, #b0e0e6 60%, transparent 100%);
+      opacity: 0.45;
+    }
+    /* Bunker circle */
+    .course-panel::after {
+      content: '';
+      position: absolute;
+      bottom: 70px;
+      right: 18%;
+      width: 60px; height: 28px;
+      background: radial-gradient(ellipse, #e8d5a3 0%, #d4b483 100%);
+      border-radius: 50%;
+      opacity: 0.6;
+    }
+    /* Animated flag pole */
+    .flag-pole {
+      position: absolute;
+      bottom: 55px;
+      left: 38%;
+      width: 3px;
+      height: 60px;
+      background: #ccc;
+    }
+    .flag-pole::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 3px;
+      width: 22px; height: 14px;
+      background: #e63946;
+      clip-path: polygon(0 0, 100% 40%, 0 80%);
+      animation: flagWave 1.8s ease-in-out infinite;
+      transform-origin: left center;
+    }
+    @keyframes flagWave {
+      0%,100% { transform: skewX(0deg); }
+      50%      { transform: skewX(12deg); }
+    }
+    .course-label {
+      position: absolute;
+      bottom: 14px;
+      left: 0; right: 0;
+      text-align: center;
+      color: #fff;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .course-panel:hover { transform: scale(1.02); transition: transform 0.4s ease; }
+
+    /* ══════════════════════════════════════════
+       BRANDS MARQUEE
+    ══════════════════════════════════════════ */
+    .brands-section {
+      background: #f5f0e8;
+      padding: 28px 0 20px;
+      overflow: hidden;
+      border-top: 1px solid #d4c9a8;
+      border-bottom: 1px solid #d4c9a8;
+    }
+    .brands-label {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.25em;
+      color: #4a7c59;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      font-family: Georgia, serif;
+    }
+    .marquee-outer { overflow: hidden; position: relative; }
+    .marquee-track {
+      display: flex;
+      gap: 48px;
+      width: max-content;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .brand-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid #c8e6c9;
+      border-radius: 50px;
+      padding: 8px 22px;
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0d3b1e;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: border-color 0.2s;
+    }
+    .brand-pill:hover { border-color: #f5c842; }
+    .brand-pill span { font-size: 1.2em; }
+
+    /* ══════════════════════════════════════════
+       HALL OF FAME GRID
+    ══════════════════════════════════════════ */
+    .hof-section {
+      background: linear-gradient(180deg, #f5f0e8 0%, #eae5d6 100%);
+      padding: 64px 20px 80px;
     }
     .section-title {
       text-align: center;
-      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
       color: #0d3b1e;
-      letter-spacing: 0.08em;
-      margin-bottom: 40px;
+      letter-spacing: 0.1em;
+      margin-bottom: 50px;
       position: relative;
     }
     .section-title::after {
       content: '';
       display: block;
-      width: 80px;
+      width: 90px;
       height: 4px;
-      background: #f5c842;
-      margin: 14px auto 0;
+      background: linear-gradient(90deg, #f5c842, #e0a800);
+      margin: 16px auto 0;
       border-radius: 2px;
     }
-
-    /* ── HOF grid ── */
     .hof-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 28px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 36px;
+      max-width: 1100px;
+      margin: 0 auto;
     }
 
-    /* ── Member card ── */
+    /* Member card */
     .member-card {
-      background: #fff;
+      background: linear-gradient(160deg, #fff 0%, #f8f5ec 100%);
       border: 2px solid #1a5c30;
-      border-radius: 14px;
-      padding: 30px 24px 26px;
+      border-radius: 20px;
+      padding: 0 0 28px;
       position: relative;
-      box-shadow: 0 6px 24px rgba(13,59,30,0.12);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 32px rgba(13,59,30,0.14), 0 2px 8px rgba(0,0,0,0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
     }
     .member-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 32px rgba(13,59,30,0.2);
+      transform: translateY(-6px);
+      box-shadow: 0 18px 48px rgba(13,59,30,0.22);
     }
-    .trophy-badge {
-      position: absolute;
-      top: -18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #f5c842;
-      border: 3px solid #0d3b1e;
+
+    /* Top green ribbon */
+    .card-ribbon {
+      background: linear-gradient(90deg, #0d3b1e 0%, #1a5c30 100%);
+      height: 8px;
+      width: 100%;
+    }
+
+    /* Photo area */
+    .member-photo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+      margin-bottom: 14px;
+    }
+    .member-photo {
+      width: 110px;
+      height: 110px;
       border-radius: 50%;
-      width: 44px;
-      height: 44px;
+      object-fit: cover;
+      border: 4px solid #f5c842;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+    }
+    .member-photo-placeholder {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a5c30, #2d8c4e);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      font-size: 48px;
+      border: 4px solid #f5c842;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
     }
+
+    /* Trophy badge — top-right corner */
+    .trophy-badge {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: linear-gradient(135deg, #f5c842 0%, #e0a800 100%);
+      border: 2px solid #0d3b1e;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Rank badge */
+    .rank-badge {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      background: #0d3b1e;
+      color: #f5c842;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 4px 10px;
+      border-radius: 50px;
+      text-transform: uppercase;
+    }
+
     .member-name {
       text-align: center;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 700;
       color: #0d3b1e;
-      margin-top: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+      padding: 0 20px;
       letter-spacing: 0.03em;
     }
     .member-details {
       list-style: none;
-      border-top: 1px solid #c8e6c9;
+      padding: 0 22px;
     }
     .member-details li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid #e8f5e9;
-      font-size: 0.95rem;
+      padding: 10px 0;
+      border-bottom: 1px solid #e0dbd0;
       gap: 12px;
     }
+    .member-details li:last-child { border-bottom: none; }
     .detail-label {
       color: #4a7c59;
       font-weight: 700;
-      font-size: 0.78rem;
-      letter-spacing: 0.1em;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       white-space: nowrap;
     }
@@ -184,102 +485,305 @@
       color: #1a1a1a;
       text-align: right;
       font-style: italic;
+      font-size: 0.95rem;
     }
     .detail-value.score {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: #1a5c30;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #0d3b1e;
+      font-style: normal;
+      background: linear-gradient(135deg, #f5c842, #e0a800);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ══════════════════════════════════════════
+       SECOND QUOTE INTERLUDE
+    ══════════════════════════════════════════ */
+    .quote-interlude {
+      background:
+        linear-gradient(135deg, rgba(13,59,30,0.96) 0%, rgba(26,92,48,0.96) 100%),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0px, transparent 58px,
+          rgba(245,200,66,0.04) 58px, rgba(245,200,66,0.04) 60px
+        );
+      padding: 60px 24px;
+      text-align: center;
+    }
+    .big-quote {
+      font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+      color: #f0e8d0;
+      font-style: italic;
+      line-height: 1.7;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .big-quote::before, .big-quote::after {
+      color: #f5c842;
+      font-size: 2.5em;
+      line-height: 0;
+      vertical-align: -0.5em;
+    }
+    .big-quote::before { content: '\201C'; margin-right: 4px; }
+    .big-quote::after  { content: '\201D'; margin-left: 4px; }
+    .big-quote-author {
+      display: block;
+      margin-top: 20px;
+      color: #f5c842;
+      font-size: 0.9rem;
+      letter-spacing: 0.2em;
       font-style: normal;
     }
-    .detail-value.placeholder {
-      color: #aaa;
-      font-size: 0.85rem;
-    }
 
-    /* ── Empty state ── */
-    .empty-state {
-      text-align: center;
-      color: #4a7c59;
-      font-style: italic;
-      padding: 40px;
-      font-size: 1.05rem;
-      display: none;
-    }
-
-    /* ── Footer ── */
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
     footer {
-      background: #0d3b1e;
-      color: #c8e6c9;
+      background: #060e07;
+      color: #4a7c59;
       text-align: center;
-      padding: 28px 20px;
-      font-size: 0.92rem;
-      letter-spacing: 0.08em;
+      padding: 36px 20px;
+      font-size: 0.88rem;
+      letter-spacing: 0.1em;
     }
-    footer strong {
-      color: #f5c842;
+    footer strong { color: #f5c842; }
+    .footer-divider {
+      width: 60px;
+      height: 2px;
+      background: #1a5c30;
+      margin: 14px auto;
+      border-radius: 1px;
     }
 
-    /* ── Responsive tweaks ── */
-    @media (max-width: 480px) {
-      .hof-grid { grid-template-columns: 1fr; }
-      header { padding: 44px 16px 38px; }
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 600px) {
+      .courses-strip { grid-template-columns: 1fr; height: auto; }
+      .course-panel  { height: 160px; }
+      .hof-grid      { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .courses-strip { height: 200px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ── Hero ── -->
-  <header>
-    <div class="hero-icon">⛳🏆</div>
-    <div class="club-name">G.O.L.F.</div>
-    <div class="club-subtitle">Group of Legendary Friends</div>
-    <div class="under80-badge">⭐ The Under 80 Club ⭐</div>
-  </header>
+  <!-- ══════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-bg"></div>
 
-  <!-- ── Criteria banner ── -->
-  <div class="criteria-banner">
-    Inducted for scoring <span>under 80</span> in an official round
+    <!-- floating golf balls (decorative) -->
+    <div class="ball" style="width:80px;height:80px;left:8%;animation-duration:14s;animation-delay:0s;"></div>
+    <div class="ball" style="width:50px;height:50px;left:25%;animation-duration:19s;animation-delay:3s;"></div>
+    <div class="ball" style="width:100px;height:100px;left:60%;animation-duration:22s;animation-delay:7s;"></div>
+    <div class="ball" style="width:60px;height:60px;left:80%;animation-duration:16s;animation-delay:1s;"></div>
+    <div class="ball" style="width:40px;height:40px;left:45%;animation-duration:12s;animation-delay:5s;"></div>
+
+    <div class="hero-content">
+      <div class="hero-icon">⛳🏆</div>
+      <div class="club-name">G.O.L.F.</div>
+      <div class="club-subtitle">Group of Legendary Friends</div>
+      <div class="under80-badge">⭐ &nbsp;The Under 80 Club&nbsp; ⭐</div>
+    </div>
+
+    <div class="scroll-hint">▼ &nbsp; scroll &nbsp; ▼</div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+       ROTATING QUOTES BAND
+  ══════════════════════════════════════════ -->
+  <div class="quote-band">
+    <div class="quote-track" id="quoteTrack">
+
+      <div class="quote-slide active">
+        <div class="quote-text">Golf is deceptively simple and endlessly complicated.</div>
+        <div class="quote-author">— Arnold Palmer</div>
+      </div>
+
+      <div class="quote-slide">
+        <div class="quote-text">The more I practice, the luckier I get.</div>
+        <div class="quote-author">— Gary Player</div>
+      </div>
+
+      <div class="quote-slide">
+        <div class="quote-text">Golf is a puzzle without an answer. I've played the game for 40 years and I still haven't the slightest idea how to play.</div>
+        <div class="quote-author">— Gary Player</div>
+      </div>
+
+      <div class="quote-slide">
+        <div class="quote-text">Success in golf depends less on strength of body than upon strength of mind and character.</div>
+        <div class="quote-author">— Arnold Palmer</div>
+      </div>
+
+      <div class="quote-slide">
+        <div class="quote-text">Golf is the closest game to the game we call life. You get bad breaks from good shots; you get good breaks from bad shots — but you have to play the ball where it lies.</div>
+        <div class="quote-author">— Bobby Jones</div>
+      </div>
+
+      <div class="quote-slide">
+        <div class="quote-text">It's not whether you win or lose — it's how you play the game. And how you play the game is a reflection of who you are.</div>
+        <div class="quote-author">— Jack Nicklaus</div>
+      </div>
+
+    </div>
   </div>
 
-  <!-- ── Main ── -->
-  <main>
-    <h2 class="section-title">Hall of Fame</h2>
+  <!-- ══════════════════════════════════════════
+       CRITERIA BANNER
+  ══════════════════════════════════════════ -->
+  <div class="criteria-banner">
+    Inducted for scoring <span>under 80</span> in an official round &nbsp;·&nbsp;
+    Only the finest make this list &nbsp;·&nbsp; <span>Forever legendary</span>
+  </div>
 
-    <div class="hof-grid" id="hofGrid">
+  <!-- ══════════════════════════════════════════
+       COURSE PHOTO STRIP
+  ══════════════════════════════════════════ -->
+  <div class="courses-strip">
 
-      <!-- Member: Varindar Singh -->
+    <div class="course-panel">
+      <div class="flag-pole"></div>
+      <div class="course-label">Augusta National · USA</div>
+    </div>
+
+    <div class="course-panel">
+      <div class="flag-pole" style="left:55%;"></div>
+      <div class="course-label">St Andrews · Scotland</div>
+    </div>
+
+    <div class="course-panel">
+      <div class="flag-pole" style="left:42%;"></div>
+      <div class="course-label">Pebble Beach · USA</div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       BRANDS MARQUEE
+  ══════════════════════════════════════════ -->
+  <div class="brands-section">
+    <div class="brands-label">Proud to play with the world's finest</div>
+    <div class="marquee-outer">
+      <div class="marquee-track" id="marqueeTrack">
+        <!-- first set -->
+        <div class="brand-pill"><span>🏌️</span> TaylorMade</div>
+        <div class="brand-pill"><span>⛳</span> Titleist</div>
+        <div class="brand-pill"><span>🎽</span> Nike Golf</div>
+        <div class="brand-pill"><span>🏅</span> Callaway</div>
+        <div class="brand-pill"><span>🌿</span> FootJoy</div>
+        <div class="brand-pill"><span>🦅</span> Ping</div>
+        <div class="brand-pill"><span>⚡</span> Cobra</div>
+        <div class="brand-pill"><span>🔴</span> Cleveland</div>
+        <div class="brand-pill"><span>🏆</span> Mizuno</div>
+        <div class="brand-pill"><span>🌐</span> Bridgestone</div>
+        <div class="brand-pill"><span>💠</span> Srixon</div>
+        <div class="brand-pill"><span>🏌️</span> Wilson Staff</div>
+        <!-- duplicate set for seamless loop -->
+        <div class="brand-pill"><span>🏌️</span> TaylorMade</div>
+        <div class="brand-pill"><span>⛳</span> Titleist</div>
+        <div class="brand-pill"><span>🎽</span> Nike Golf</div>
+        <div class="brand-pill"><span>🏅</span> Callaway</div>
+        <div class="brand-pill"><span>🌿</span> FootJoy</div>
+        <div class="brand-pill"><span>🦅</span> Ping</div>
+        <div class="brand-pill"><span>⚡</span> Cobra</div>
+        <div class="brand-pill"><span>🔴</span> Cleveland</div>
+        <div class="brand-pill"><span>🏆</span> Mizuno</div>
+        <div class="brand-pill"><span>🌐</span> Bridgestone</div>
+        <div class="brand-pill"><span>💠</span> Srixon</div>
+        <div class="brand-pill"><span>🏌️</span> Wilson Staff</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       HALL OF FAME GRID
+  ══════════════════════════════════════════ -->
+  <div class="hof-section">
+    <h2 class="section-title">⭐ Hall of Fame ⭐</h2>
+
+    <div class="hof-grid">
+
+      <!-- ── Member #1: Varindar Singh ── -->
       <div class="member-card">
+        <div class="card-ribbon"></div>
+        <div class="rank-badge"># 1 · Inducted 2026</div>
         <div class="trophy-badge">🏆</div>
+
+        <div class="member-photo-wrap">
+          <img
+            src="Image.jpeg"
+            alt="Varindar Singh"
+            class="member-photo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="member-photo-placeholder" style="display:none;">🏌️</div>
+        </div>
+
         <div class="member-name">Varindar Singh</div>
+
         <ul class="member-details">
           <li>
             <span class="detail-label">Score</span>
-            <span class="detail-value placeholder">— to be updated —</span>
+            <span class="detail-value score">78</span>
           </li>
           <li>
             <span class="detail-label">Date</span>
-            <span class="detail-value placeholder">— to be updated —</span>
+            <span class="detail-value">25th April 2026</span>
           </li>
           <li>
             <span class="detail-label">Course</span>
-            <span class="detail-value placeholder">— to be updated —</span>
+            <span class="detail-value">Clover Greens</span>
           </li>
         </ul>
       </div>
 
     </div><!-- /.hof-grid -->
+  </div>
 
-  </main>
+  <!-- ══════════════════════════════════════════
+       QUOTE INTERLUDE
+  ══════════════════════════════════════════ -->
+  <div class="quote-interlude">
+    <p class="big-quote">
+      Scoring under 80 is not just a number — it's a testament to discipline,
+      patience, and the relentless pursuit of excellence on the course.
+      <span class="big-quote-author">— G.O.L.F. Group of Legendary Friends</span>
+    </p>
+  </div>
 
-  <!-- ── Footer ── -->
+  <!-- ══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════ -->
   <footer>
-    <strong>G.O.L.F. – Group of Legendary Friends</strong><br />
+    <strong>G.O.L.F. &nbsp;–&nbsp; Group of Legendary Friends</strong>
+    <div class="footer-divider"></div>
     Hall of Fame &nbsp;·&nbsp; Est. <span id="year"></span>
+    &nbsp;·&nbsp; Where Legends Are Made
   </footer>
 
+  <!-- ══════════════════════════════════════════
+       JS: Quote rotator
+  ══════════════════════════════════════════ -->
   <script>
-    // Auto-fill current year in footer
+    // Year
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Quote rotator
+    (function () {
+      const slides = document.querySelectorAll('.quote-slide');
+      let current = 0;
+      setInterval(function () {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+      }, 4500);
+    })();
   </script>
 
 </body>
