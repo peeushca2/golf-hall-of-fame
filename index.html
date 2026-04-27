@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G.O.L.F. Hall of Fame – Group of Legendary Friends</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: #f5f0e8;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ── Hero header ── */
+    header {
+      background: linear-gradient(160deg, #0d3b1e 0%, #1a5c30 60%, #0d3b1e 100%);
+      color: #f5f0e8;
+      text-align: center;
+      padding: 60px 20px 50px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(255,255,255,0.015) 40px,
+        rgba(255,255,255,0.015) 80px
+      );
+      pointer-events: none;
+    }
+    .hero-icon {
+      font-size: 72px;
+      line-height: 1;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    }
+    .club-name {
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #f5c842;
+      text-shadow: 2px 3px 8px rgba(0,0,0,0.5);
+      line-height: 1.1;
+    }
+    .club-subtitle {
+      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+      color: #c8e6c9;
+      margin-top: 10px;
+      letter-spacing: 0.12em;
+      font-style: italic;
+    }
+    .under80-badge {
+      display: inline-block;
+      margin-top: 28px;
+      background: #f5c842;
+      color: #0d3b1e;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      padding: 10px 28px;
+      border-radius: 50px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.35);
+    }
+
+    /* ── Criteria banner ── */
+    .criteria-banner {
+      background: #1a5c30;
+      color: #e8f5e9;
+      text-align: center;
+      padding: 18px 20px;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      letter-spacing: 0.08em;
+      border-top: 3px solid #f5c842;
+      border-bottom: 3px solid #f5c842;
+    }
+    .criteria-banner span {
+      color: #f5c842;
+      font-weight: 700;
+    }
+
+    /* ── Main content ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 50px 20px 60px;
+    }
+    .section-title {
+      text-align: center;
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      color: #0d3b1e;
+      letter-spacing: 0.08em;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: #f5c842;
+      margin: 14px auto 0;
+      border-radius: 2px;
+    }
+
+    /* ── HOF grid ── */
+    .hof-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+    }
+
+    /* ── Member card ── */
+    .member-card {
+      background: #fff;
+      border: 2px solid #1a5c30;
+      border-radius: 14px;
+      padding: 30px 24px 26px;
+      position: relative;
+      box-shadow: 0 6px 24px rgba(13,59,30,0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .member-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(13,59,30,0.2);
+    }
+    .trophy-badge {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #f5c842;
+      border: 3px solid #0d3b1e;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .member-name {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0d3b1e;
+      margin-top: 16px;
+      margin-bottom: 18px;
+      letter-spacing: 0.03em;
+    }
+    .member-details {
+      list-style: none;
+      border-top: 1px solid #c8e6c9;
+    }
+    .member-details li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #e8f5e9;
+      font-size: 0.95rem;
+      gap: 12px;
+    }
+    .detail-label {
+      color: #4a7c59;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .detail-value {
+      color: #1a1a1a;
+      text-align: right;
+      font-style: italic;
+    }
+    .detail-value.score {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #1a5c30;
+      font-style: normal;
+    }
+    .detail-value.placeholder {
+      color: #aaa;
+      font-size: 0.85rem;
+    }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      color: #4a7c59;
+      font-style: italic;
+      padding: 40px;
+      font-size: 1.05rem;
+      display: none;
+    }
+
+    /* ── Footer ── */
+    footer {
+      background: #0d3b1e;
+      color: #c8e6c9;
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+    }
+    footer strong {
+      color: #f5c842;
+    }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 480px) {
+      .hof-grid { grid-template-columns: 1fr; }
+      header { padding: 44px 16px 38px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Hero ── -->
+  <header>
+    <div class="hero-icon">⛳🏆</div>
+    <div class="club-name">G.O.L.F.</div>
+    <div class="club-subtitle">Group of Legendary Friends</div>
+    <div class="under80-badge">⭐ The Under 80 Club ⭐</div>
+  </header>
+
+  <!-- ── Criteria banner ── -->
+  <div class="criteria-banner">
+    Inducted for scoring <span>under 80</span> in an official round
+  </div>
+
+  <!-- ── Main ── -->
+  <main>
+    <h2 class="section-title">Hall of Fame</h2>
+
+    <div class="hof-grid" id="hofGrid">
+
+      <!-- Member: Varindar Singh -->
+      <div class="member-card">
+        <div class="trophy-badge">🏆</div>
+        <div class="member-name">Varindar Singh</div>
+        <ul class="member-details">
+          <li>
+            <span class="detail-label">Score</span>
+            <span class="detail-value placeholder">— to be updated —</span>
+          </li>
+          <li>
+            <span class="detail-label">Date</span>
+            <span class="detail-value placeholder">— to be updated —</span>
+          </li>
+          <li>
+            <span class="detail-label">Course</span>
+            <span class="detail-value placeholder">— to be updated —</span>
+          </li>
+        </ul>
+      </div>
+
+    </div><!-- /.hof-grid -->
+
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer>
+    <strong>G.O.L.F. – Group of Legendary Friends</strong><br />
+    Hall of Fame &nbsp;·&nbsp; Est. <span id="year"></span>
+  </footer>
+
+  <script>
+    // Auto-fill current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
